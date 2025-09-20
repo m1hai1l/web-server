@@ -1,12 +1,25 @@
-import { Injectable } from '@nestjs/common';
-import { InsertResult, sql, Transaction } from 'kysely';
+import { Inject, Injectable } from '@nestjs/common';
+import { InsertResult, Kysely, sql, Transaction } from 'kysely';
 import { Database } from '../database/shema';
 import { PayDto } from './dto/pay.dto';
+import { DB_CONNECTION } from '../database/database.module';
+import { PayResult } from '../common/interface/result.pay.interface';
 
 
 
 @Injectable()
 export class PayRepository {
+    constructor(
+        @Inject(DB_CONNECTION)
+        private readonly db: Kysely<Database>,
+    ) { }
+
+    async withTransaction(fn: (trx: Transaction<Database>) => Promise<PayResult>): Promise<PayResult> {
+        return this.db
+            .transaction()
+            .setIsolationLevel('repeatable read')
+            .execute(fn);
+    }
 
     async lockUser(trx: Transaction<Database>, userId: number): Promise<{ id: number; balance: number; }> {
         return await trx
