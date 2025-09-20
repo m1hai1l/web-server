@@ -8,7 +8,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./src/migration:/docker-entrypoint-initdb.d
+      - ./src/database/migration:/docker-entrypoint-initdb.d
   app:
     build: .
     env_file:

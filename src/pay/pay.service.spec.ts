@@ -1,13 +1,14 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
-import { AppService } from './app.service';
-import { UserRepository } from './app.repository';
+import { PayService } from './pay.service';
 import { PayDto } from './dto/pay.dto';
+import { PayRepository } from './pay.repository';
+import { DB_CONNECTION } from '../database/database.module';
 
 describe('AppService', () => {
-    let service: AppService;
+    let service: PayService;
     let mockDb: any;
-    let mockUserRepository: jest.Mocked<UserRepository>;
+    let mockUserRepository: jest.Mocked<PayRepository>;
     let mockTransaction: any;
 
     beforeEach(async () => {
@@ -29,13 +30,13 @@ describe('AppService', () => {
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
-                AppService,
-                { provide: 'DB', useValue: mockDb },
-                { provide: UserRepository, useValue: mockUserRepository }
+                PayService,
+                { provide: DB_CONNECTION, useValue: mockDb },
+                { provide: PayRepository, useValue: mockUserRepository }
             ]
         }).compile();
 
-        service = module.get<AppService>(AppService);
+        service = module.get<PayService>(PayService);
     });
 
     afterEach(() => {
@@ -63,7 +64,7 @@ describe('AppService', () => {
             mockUserRepository.getTotalSpent.mockResolvedValue(400);
             mockUserRepository.updateBalance.mockResolvedValue(mockUpdatedUser);
 
-            const result = await service.UserTransactionPay(mockPayDto);
+            const result = await service.userTransactionPay(mockPayDto);
 
             expect(result).toEqual(mockUpdatedUser);
             expect(mockDb.transaction).toHaveBeenCalled();
@@ -87,8 +88,8 @@ describe('AppService', () => {
             // Отрицательный баланс должен вызвать ошибку
             mockUserRepository.getTotalSpent.mockResolvedValue(-50);
 
-            await expect(service.UserTransactionPay(mockPayDto)).rejects.toThrow(BadRequestException);
-            await expect(service.UserTransactionPay(mockPayDto)).rejects.toThrow('Недостаточно средств');
+            await expect(service.userTransactionPay(mockPayDto)).rejects.toThrow(BadRequestException);
+            await expect(service.userTransactionPay(mockPayDto)).rejects.toThrow('Недостаточно средств');
 
             expect(mockUserRepository.updateBalance).not.toHaveBeenCalled();
         });
@@ -108,7 +109,7 @@ describe('AppService', () => {
             mockUserRepository.getTotalSpent.mockResolvedValue(0);
             mockUserRepository.updateBalance.mockResolvedValue(mockUpdatedUser);
 
-            const result = await service.UserTransactionPay(mockPayDto);
+            const result = await service.userTransactionPay(mockPayDto);
 
             expect(result).toEqual(mockUpdatedUser);
             expect(mockUserRepository.updateBalance).toHaveBeenCalledWith(mockTransaction, 1, 0);
@@ -119,7 +120,7 @@ describe('AppService', () => {
 
             mockTransaction.execute.mockRejectedValue(dbError);
 
-            await expect(service.UserTransactionPay(mockPayDto)).rejects.toThrow(dbError);
+            await expect(service.userTransactionPay(mockPayDto)).rejects.toThrow(dbError);
 
             expect(mockDb.transaction).toHaveBeenCalled();
         });
@@ -133,7 +134,7 @@ describe('AppService', () => {
 
             mockUserRepository.lockUser.mockRejectedValue(repositoryError);
 
-            await expect(service.UserTransactionPay(mockPayDto)).rejects.toThrow(repositoryError);
+            await expect(service.userTransactionPay(mockPayDto)).rejects.toThrow(repositoryError);
 
             // Проверяем, что последующие методы не вызывались
             expect(mockUserRepository.addPaymentHistory).not.toHaveBeenCalled();
@@ -152,7 +153,7 @@ describe('AppService', () => {
             mockUserRepository.lockUser.mockResolvedValue(mockUser);
             mockUserRepository.addPaymentHistory.mockRejectedValue(repositoryError);
 
-            await expect(service.UserTransactionPay(mockPayDto)).rejects.toThrow(repositoryError);
+            await expect(service.userTransactionPay(mockPayDto)).rejects.toThrow(repositoryError);
 
             expect(mockUserRepository.lockUser).toHaveBeenCalled();
             expect(mockUserRepository.getTotalSpent).not.toHaveBeenCalled();
@@ -173,7 +174,7 @@ describe('AppService', () => {
             mockUserRepository.getTotalSpent.mockResolvedValue(400);
             mockUserRepository.updateBalance.mockResolvedValue(mockUpdatedUser);
 
-            await service.UserTransactionPay(mockPayDto);
+            await service.userTransactionPay(mockPayDto);
 
             expect(mockDb.transaction).toHaveBeenCalled();
             expect(mockTransaction.setIsolationLevel).toHaveBeenCalledWith('repeatable read');
@@ -207,7 +208,7 @@ describe('AppService', () => {
                 return { id: 1, balance: 400 };
             });
 
-            await service.UserTransactionPay(mockPayDto);
+            await service.userTransactionPay(mockPayDto);
 
             expect(callOrder).toEqual(['lockUser', 'addPaymentHistory', 'getTotalSpent', 'updateBalance']);
         });

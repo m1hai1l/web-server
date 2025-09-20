@@ -55,6 +55,6 @@ const user = await trx
 #### Тесты 
 
 ```
-npm test app.service.spec.ts
+npm test pay.service.spec.ts
 npm run test:e2e
 ```

@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InsertResult, sql, Transaction } from 'kysely';
-import { Database } from './database/shema';
+import { Database } from '../database/shema';
 import { PayDto } from './dto/pay.dto';
 
 
+
 @Injectable()
-export class UserRepository {
+export class PayRepository {
 
     async lockUser(trx: Transaction<Database>, userId: number): Promise<{ id: number; balance: number; }> {
         return await trx

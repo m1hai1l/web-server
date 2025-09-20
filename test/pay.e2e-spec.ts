@@ -3,6 +3,8 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { Kysely } from 'kysely';
+import { DB_CONNECTION } from '../src/database/database.module';
+
 
 describe('PayController (e2e)', () => {
     let app: INestApplication;
@@ -25,7 +27,7 @@ describe('PayController (e2e)', () => {
             }),
         );
 
-        db = moduleFixture.get('DB');
+        db = moduleFixture.get(DB_CONNECTION);
         await app.init();
     });
 

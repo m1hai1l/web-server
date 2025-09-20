@@ -1,18 +1,21 @@
 import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
 import { Kysely, sql } from 'kysely';
-import { Database } from './database/shema';
+import { Database } from '../database/shema';
 import { PayDto } from './dto/pay.dto';
-import { UserRepository } from './app.repository';
+import { PayRepository } from './pay.repository';
+import { DB_CONNECTION } from '../database/database.module';
+
+
 
 @Injectable()
-export class AppService {
+export class PayService {
     constructor(
-        @Inject('DB') private db: Kysely<Database>,
-        private readonly userRepository: UserRepository
+        @Inject(DB_CONNECTION) private db: Kysely<Database>,
+        private readonly userRepository: PayRepository
     ) { }
-    private readonly logger = new Logger(AppService.name);
+    private readonly logger = new Logger(PayService.name);
 
-    async UserTransactionPay(dto: PayDto): Promise<{ id: number; balance: number }> {
+    async userTransactionPay(dto: PayDto): Promise<{ id: number; balance: number }> {
         const startTime = Date.now();
         this.logger.log(`Начинаем транзакцию для пользователя ${dto.user_id}, действие: ${dto.action}`);
 

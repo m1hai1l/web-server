@@ -4,12 +4,13 @@ import { Pool } from 'pg';
 import { Database } from './shema';
 import { ConfigService } from '@nestjs/config';
 
+export const DB_CONNECTION = Symbol('DB_CONNECTION');
 
 @Global()
 @Module({
     providers: [
         {
-            provide: 'DB',
+            provide: DB_CONNECTION,
             inject: [ConfigService],
             useFactory: (configService: ConfigService) => {
                 const dialect = new PostgresDialect({
@@ -28,6 +29,6 @@ import { ConfigService } from '@nestjs/config';
             },
         },
     ],
-    exports: ['DB'],
+    exports: [DB_CONNECTION],
 })
 export class DatabaseModule { }
